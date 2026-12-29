@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Pemutar lagu EXO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Outfit:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3a0d22;--deep:#2a0818;--ink:#fff1ea;--soft:#e3b9b5;--hot:#ff8a4c;--line:#6b2c43}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--hot)}
+button,input{font:inherit;min-height:44px;border-radius:22px;color:var(--ink);border:1px solid var(--line);background:none}
+button{padding:0 16px;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);max-width:1280px;margin:auto}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--deep);padding:24px}
+h1{font-size:28px;margin-bottom:18px}
+#box{aspect-ratio:16/9;background:#160410}#box>*{width:100%;height:100%;display:block;border:0}
+#now{font-size:20px;font-weight:600;margin:14px 0 0;overflow-wrap:anywhere}#sub{color:var(--soft);margin:0 0 12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+#play{background:var(--hot);border-color:var(--hot);color:#2a0818;font-weight:600}
+[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+#msg{color:var(--soft)}
+main{padding:24px}
+#q{width:100%;background:var(--deep);padding:0 18px}#q::placeholder{color:var(--soft)}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0}#tabs button{flex:none}
+#n{color:var(--soft);margin:0 0 8px}
+section{padding:22px 0;border-top:1px solid var(--line)}h2{font-size:18px;font-weight:500}section p{margin:4px 0 8px;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}
+li{display:flex;break-inside:avoid;border-radius:22px}
+li button{border:0;background:none;color:var(--ink)}
+.t{flex:1;text-align:left;white-space:normal;padding:8px 12px;overflow-wrap:anywhere}.t:hover{color:var(--hot)}
+.f{width:44px;padding:0;font-size:20px;color:var(--soft)}.f[aria-pressed=true]{background:none;color:var(--hot)}
+li.on{background:var(--hot)}li.on .t,li.on .t:hover,li.on .f,li.on .f[aria-pressed=true]{color:#2a0818}
+footer{color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){#app{display:block}aside{height:auto;padding:10px 16px;z-index:2;overflow:visible}h1{display:none}#box{max-width:360px;margin:auto}#now{font-size:16px;margin-top:6px}#sub{font-size:14px;margin-bottom:6px}.ctl{gap:6px}.ctl button{padding:0 11px;font-size:15px}main{padding:16px}ul{columns:1}}
+</style></head><body><div id="app">
+<aside><h1>Pemutar lagu EXO</h1><div id="box"><div id="yt"></div></div>
+<p id="now">Pilih lagu untuk mulai</p><p id="sub"></p>
+<div class="ctl"><button id="prev">Sebelumnya</button><button id="play">Putar</button><button id="next">Berikutnya</button><button id="shuf" aria-pressed="false">Acak</button></div>
+<p id="msg" role="status" hidden></p></aside>
+<main><input id="q" type="search" placeholder="Cari judul atau album" aria-label="Cari judul atau album"><div id="tabs"></div><p id="n"></p><div id="list"></div>
+<footer>Halaman penggemar, tidak resmi. Semua lagu diputar lewat pemutar resmi YouTube.</footer></main></div>
+<script>
+{
+const D=[
+{"t":"EXO","r":"MAMA","y":"2012","s":[["KH6ZwnqZ7Wo","MAMA"],["t6fPzVNIEB0","What Is Love"],["vdejiaoEhFc","History"],["Fl4fQY9dl1A","Angel"],["Sxwjx9jEwYs","Two Moons"],["jivCb4ermIM","Machine"]]},
+{"t":"EXO","r":"XOXO dan Growl","y":"2013","s":[["gAal8xHfV0c","Wolf"],["m3kohGqQ3ek","Baby, Don't Cry"],["7GJCXwIsjXc","Black Pearl"],["9nkIxVcBHCQ","Don't Go"],["qz4HtT-aG_E","Let Out the Beast"],["0X39D9goPqc","3.6.5"],["MI0UvSMmL68","Heart Attack"],["fE4w_dTVbKA","Peter Pan"],["Bxp3e7VOy5s","Baby"],["T_ZbNeP37Eo","My Lady"],["I3dezFzsNss","Growl"],["6UmIrGfY1k8","XOXO"],["lsrVF1J4emc","Lucky"]]},
+{"t":"EXO","r":"Miracles in December","y":"2013","s":[["yVLxRXoLaas","Miracles in December"],["186lRcEXoHM","Christmas Day"],["HzFUKB3iqqo","The Star"],["WPAW0Ncx9b8","My Turn to Cry"],["h0b4nw7NDhA","The First Snow"]]},
+{"t":"EXO","r":"Overdose","y":"2014","s":[["TI0DGvqKZTI","Overdose"],["m3lvEU8YO3k","Moonlight"],["Q62BG1hTpRg","Thunder"],["fphhWhG-INs","Run"],["HpsZ9wloLPY","Love, Love, Love"],["iuY1y6bxKW0","December, 2014 (The Winter's Tale)"]]},
+{"t":"EXO","r":"EXODUS dan Love Me Right","y":"2015","s":[["yWfsla_Uh80","Call Me Baby"],["HZam3WfkvHo","Transformer"],["jEjFyVkr_bk","What If.."],["wEJgeSp8bEg","My Answer"],["wH-J3-BmpO0","Exodus"],["WhWNDc2_0Xo","El Dorado"],["gzmFD18_8-4","Playboy"],["PRjKZDdsiBs","Hurt"],["LU7XMUVMYHc","Lady Luck"],["t_w4ZYT5tqM","Beautiful"],["RuqaVryDRd0","Love Me Right"],["lGW7lAHw9Qk","Tender Love"],["0C6gb4Jq-jo","First Love"],["lQt8d_IXS-Y","Promise (EXO 2014)"]]},
+{"t":"EXO","r":"Sing for You","y":"2015","s":[["nqaSboKBIuA","Sing for You"],["nyhA7ZStGRQ","Unfair"],["B0vyBNZnkvA","Girl x Friend"],["l0VQN2X7qZU","On the Snow"],["ukAvTZbnN94","Lightsaber"]]},
+{"t":"EXO","r":"EX'ACT dan Lotto","y":"2016","s":[["73QzQYN8FtE","Lucky One"],["KSH-FVVtTf0","Monster"],["8W0bdVOQ8a0","Artificial Love"],["yt-HvfUTq-s","Cloud 9"],["G1513v5UVYc","Heaven"],["EmMpCIZ_tVE","White Noise"],["VqO2I7U00gc","One and Only"],["iqk3TddY_J4","They Never Know"],["QerLmpZ6Gcs","Stronger"],["tbe3pe2BtwA","Lotto"],["0E7vWtlpdtg","Can't Bring Me Down"],["fPqrL3rRF68","She's Dreaming"],["4EiNsoTc9kk","Dancing King"]]},
+{"t":"EXO","r":"For Life","y":"2016","s":[["DTiZ0aCm3rs","For Life"],["94RtXOf36s8","Falling for You"],["Fpdi55QYFKU","What I Want for Christmas"],["Vt6v634wIJM","Twenty Four"],["4m7UsVkj5pM","Winter Heat"]]},
+{"t":"EXO","r":"The War dan Power","y":"2017","s":[["gK8YC0nxNe0","The Eve"],["IdssuxDdqKk","Ko Ko Bop"],["FMPzSr8Qlts","What U Do?"],["ypsQ-2BMLDU","Forever"],["vGWA1ikLPRI","Diamond"],["tS_JKmxfhNM","Touch It"],["mhoGX-10k7Y","Chill"],["rUbOiD192iU","Walk on Memories"],["_mAtieOz-eI","Going Crazy"],["sGRv8ZBLuW0","Power"],["FFOLaEb7Xns","Sweet Lies"],["t3_qofk9Y1U","Boomerang"]]},
+{"t":"EXO","r":"Universe","y":"2017","s":[["leu-cTvMWTA","Universe"],["6WOzJF-7mrc","Been Through"],["qlTOxShl6k8","Stay"],["YjOdG4VXdPM","Fall"],["XuYvznrp8cQ","Good Night"],["XDnkyhhaU3s","Lights Out"]]},
+{"t":"EXO","r":"Countdown (Jepang)","y":"2018","s":[["4MUoAJoT8X0","Electric Kiss"],["XB9FIui95ec","Coming Over"],["04aKmzMK2Pk","Run This"],["PlZXpJXiWG8","Drop That"],["8o5QIA696pg","Tactix"],["Cg0TGF6p6xs","Lovin' You Mo'"],["lNbxYKT-hvc","Into My World"],["GuHC3mPwxpU","Cosmic Railway"],["I4WOtwNQc6I","Bird"]]},
+{"t":"EXO","r":"Don't Mess Up My Tempo dan Love Shot","y":"2018","s":[["iwd8N6K-sLk","Tempo"],["5Z0wxVHScCQ","Sign"],["8l4OGw3bEto","Ooh La La La"],["Zq5UNt9JQMM","Gravity"],["7jMfsMI7710","With You"],["pQ4pH2VIn6o","24/7"],["M1WwPqkqM9M","Bad Dream"],["LtIkJU8utVk","Damage"],["1K-EMk3iVgY","Smile on My Face"],["8U0iKMnzu9Q","Oasis"],["pSudEWBAYRE","Love Shot"],["RVrCb56RZac","Trauma"],["fgR0G9Lqypc","Wait"]]},
+{"t":"EXO","r":"Obsession","y":"2019","s":[["uxmP4b2a0uY","Obsession"],["oRASNNFA86U","Trouble"],["FpoX3HJPZd8","Jekyll"],["g3FH-Nh7kXM","Groove"],["9Ay5pBSQgNw","Ya Ya Ya"],["vLixC-wiUMI","Baby You Are"],["h0PBYiTxSuU","Non Stop"],["AkFLGwSqZ8U","Day After Day"],["NtvFFapdXzM","Butterfly Effect"]]},
+{"t":"EXO","r":"Don't Fight the Feeling","y":"2021","s":[["2IkoKhr6Tss","Don't Fight the Feeling"],["YFrjy7uAS48","Paradise"],["SsWnx3OeNZs","No Matter"],["N4Cuqcpc6qU","Runaway"],["ePF7gllRUm4","Just as Usual"]]},
+{"t":"EXO","r":"EXIST","y":"2023","s":[["i5nUufn_FmE","Cream Soda"],["91VhCIQNjIc","Let Me In"],["r2VZQa2IgP4","Hear Me Out"],["Xzh3z6cw8BY","Regret It"],["5_WL7uhgqQM","Private Party"],["94-9A9R4_c4","Cinderella"],["gk4gwsgYCGQ","No Makeup"],["jbg4jo8e7Xw","Love Fool"],["GLRcT5FOi6Y","Another Day"]]},
+{"t":"EXO","r":"REVERXE","y":"2026","s":[["BWfKkqo1Mk8","Crown"],["nGG42t7pm5Y","Back It Up"],["LHVF5UyKFwg","Crazy"],["sudqTX-Up2Q","Suffocate"],["3ELNaiY-f0U","Moonlight Shadows"],["3kMTU4vGvc0","Back Pocket"],["vt9vwdoZ59k","Touch & Go"],["6SBvwaQKHXc","Flatline"],["7hTbNeHqGD8","I'm Home"]]},
+{"t":"EXO-CBX","r":"Hey Mama!","y":"2016","s":[["AOzVyVv1HtQ","Hey Mama!"],["y-EUeDDTDj0","The One"],["PfEZDarUeJg","Rhythm After Summer"],["oYe8FW5qUv0","Juliet"],["akAAYFK2vJY","Cherish"],["SCB926Gw8CA","Crush U"]]},
+{"t":"EXO-CBX","r":"Rilisan Jepang","y":"2017 sampai 2019","s":[["6IgGg5qCAIM","Ka-CHING!"],["ymgHT6xcwYs","Tornado Spiral"],["VlDjGi1OuPk","Girl Problems"],["r_xgiUIOVJI","King and Queen"],["is6owdLWsgU","Miss You"],["N317Bk8UQmo","Diamond Crystal"],["DEfzrN-2V0o","Horololo"],["Qk_d3ArCdHE","Ringa Ringa Ring"],["jGKGFC3K3uo","CBX"],["M4XKGwB-eCU","In This World"],["I5DYQub_oo8","Off the Wall"],["x23nzRBvSGg","Watch Out"],["38y18ldMJyM","Shake"],["WoxbCjTczeM","Gentleman"],["4RT7IdFgGx0","Cry"],["dqfvQ-tJZBo","Paper Cuts"]]},
+{"t":"EXO-CBX","r":"Blooming Days","y":"2018","s":[["Vh2S4qUB21A","Monday Blues"],["Ib674A1yMtg","Blooming Day"],["LAcorNUi0rQ","Sweet Dreams!"],["fyEM23yLTUA","Thursday"],["uPrDfperrpw","Vroom Vroom"],["ckp53B-DnPk","Playdate"],["7EkqycevH58","Lazy"]]},
+{"t":"EXO-SC","r":"What a Life","y":"2019","s":[["AtNBhPxVwh0","What a Life"],["8gQ1Zl4PF2s","Just Us 2"],["GjO4inIuPZo","Closer to You"],["bCudyCMsk0Q","Borderline"],["7AFA_xdf9SU","Roller Coaster"],["ylKHrndsH4U","Daydreamin'"]]},
+{"t":"EXO-SC","r":"1 Billion Views","y":"2020","s":[["9sLaT9eHAYQ","1 Billion Views"],["gILuc1pREhM","Say It"],["siOGI6XsuSE","Rodeo Station"],["5Lw38CVAVxw","Telephone"],["n0G7Q9I29yw","Jet Lag"],["2I2MUxrDzk8","Fly Away"],["emNW9gqA6jo","On Me"],["i6JBb9zppcA","Nothin'"]]},
+{"t":"EXO-KASE","r":"Waking Up The City","y":"2026","s":[["wWvcqdz_jgE","Waking Up The City"],["4tOayivPxVg","Up & Gone"],["PtEYMmBDpEA","Cream"],["_MuFhvjfbJI","1 of them ones"],["QHSGQe2peMA","Dirty On Me"],["wNpGWsbt39M","Everybody Move"],["_3SsJTJJO9A","Wonder"]]},
+{"t":"Baekhyun","r":"City Lights","y":"2019","s":[["-EfjXQgE1e8","UN Village"],["-gJC4fLLbso","Stay Up"],["60kmUF9VeCU","Betcha"],["PybMkgtWZxE","Ice Queen"],["EB2wKwiisf0","Diamond"],["brkVRfY6Qzc","Psycho"]]},
+{"t":"Baekhyun","r":"Delight","y":"2020","s":[["_0nNXboDeLU","Candy"],["LdBNIC4iQPo","R U Ridin'?"],["Cd2gDjIUszY","Bungee"],["rtpO9d0pMxI","Underwater"],["4X7zi4dYHHI","Poppin'"],["N3-tsBOoCRg","Ghost"],["gB6NSO4MQ6U","Love Again (live)"]]},
+{"t":"Baekhyun","r":"Bambi","y":"2021","s":[["HODFXuctyNY","Amusement Park"],["MYtpZoJRs5A","Bambi"],["UVWW2RbD3p0","Love Scene"],["4-Jf3yMu-Qk","All I Got"],["ktlriquRFVM","Privacy"],["Ol9OH_0dlWM","Cry for Love"]]},
+{"t":"Baekhyun","r":"Baekhyun (Jepang)","y":"2021","s":[["qdxQZ-kJWp0","Get You Alone"],["gueIhJ0cURM","Addicted"],["oRoVh3sk2yQ","Whippin'"],["vYNJu9JSl24","Drown"],["y1TzYaIIRlI","Disappeared"],["-gtWGneIF1A","Stars"]]},
+{"t":"Baekhyun","r":"Hello, World","y":"2024","s":[["begBX38vbjI","Pineapple Slice"],["hMRWo9pN4kY","Good Morning"],["kA1spVzGGHY","Woo"],["I7KXDG-z6Kc","Rendez-Vous"],["u1kWnuOl_kA","Cold Heart"],["EuzKbR5ji1w","Truth Be Told"]]},
+{"t":"Baekhyun","r":"Essence of Reverie","y":"2025","s":[["lg3r8-4yfDI","Elevator"],["2FOlnuEfNrU","Chocolate"],["l_01KXjxVr4","Lemonade"],["wkSd5WzF8Tw","Love Comes Back"],["aT-jUyik8yI","No Problem"],["HPyDSphPNGk","Black Dreams"],["ryPK4Cs-_fY","Late Night Calls"],["u4x5kB9sm74","Do What You Do"]]},
+{"t":"Baekhyun","r":"Single, OST, kolaborasi","y":"2015 sampai 2021","s":[["qMWXVc3WAYs","Beautiful"],["WfYgbFBFe1E","Dream"],["4GaVYO2x2Us","The Day"],["6rj3h-cEqgg","Rain"],["4CRWAZZanLg","Take You Home"],["RduG3VkgnrU","Young"],["qSWMdXSdUOw","Garden in the Air"],["L8UUYfe6-UA","Leo"],["LwrnQCMgEJI","Every Second"],["jgFAmyrxhuw","Happy"],["KXnoYHCMjMI","Runner"],["7DR3jB9fVlE","U"],["yIcQXYFcobc","Doll"],["BTOvJlD4ZPI","Hurt"],["FIW8bAjcmVk","When Dawn Comes Again"],["JvjWy4saR08","For You (bersama Chen dan Xiumin)"]]},
+{"t":"Chen","r":"April, and a Flower","y":"2019","s":[["JrOrlhjIYVk","Beautiful Goodbye"],["3mgQHyT2g_U","Flower"],["0wXKK8Z0G88","Sorry Not Sorry"],["00a8Sb2OsNY","Love Words"],["Exmsk2zMG5s","I'll Be There"],["E-OooTyBLxw","Portrait of You"]]},
+{"t":"Chen","r":"Dear My Dear","y":"2019","s":[["AO1OqWwKj1A","Shall We?"],["V2qxBLnbTbs","My Dear"],["UCuGHZDNop8","Amaranth"],["wfHcbz_Mf4E","Hold You Tight"],["gVE6aQrRd80","You Never Know"],["dN-wG4dKzCE","Good Night"]]},
+{"t":"Chen","r":"Last Scene","y":"2022","s":[["tUEraaV5inc","Last Scene"],["jxITJ4fDrws","Photograph"],["q0sueyjBwMk","I Don't Even Mind"],["koL6CuwfMFo","Traveler"],["vA45X-Z6eLI","Your Shelter"],["IZhcPNxv9Io","Reminisce"]]},
+{"t":"Chen","r":"Polaris (Jepang)","y":"2023","s":[["lZePEh7RF5Y","Light of My Life"],["Gxgb-WWmRMc","Break Out"],["RaIWRg9CYdc","Free World"],["WS2ke-H0eyg","On the Road"],["UtWaI20to7M","Mirage of Flower"],["IzFxjRRHB-w","My Sunshine"]]},
+{"t":"Chen","r":"Door","y":"2024","s":[["f60zirK_9io","Empty"],["7oli6Rof2sk","Playlist"],["4fRrYMnasE4","Dandelion"],["ODyy-JMmOoU","Remember"],["9FnLvesKolY","Starlight"],["glFISPdl2hs","Fall in Love Again"]]},
+{"t":"Chen","r":"Arcadia","y":"2025","s":[["1ttnNaRE8i4","Arcadia"],["JXfqzAEHJqQ","Broken Party"],["vF4wUL67PWs","No Gravity"],["HYjuNp36rRQ","Help Me (Somebody 2 Love)"],["GN2LyTx-cBE","In My Life"],["SfrNxq36MPU","Deja-Vu"]]},
+{"t":"Chen","r":"Single, OST, kolaborasi","y":"2014 sampai 2024","s":[["FC7p9v-xtm4","The Best Luck"],["fTc5tuEn6_U","Everytime"],["Br25ZDLsnf8","Beautiful Accident (bersama Suho)"],["Npxqg9p1Q94","Lil' Something"],["IdlXX97qxJ0","Years"],["wLPgdkLMCKU","Nosedive"],["3t3qKc1xwCE","Bye Babe (live)"],["NRKjr8H_jxg","Cherry Blossom Love Song"],["3BmktUUL6ag","Make It Count"],["RycTW2hJ87E","May We Bye"],["E_Anrap33oM","Your Moonlight"],["qJf8Ef4pqQk","Hello"],["fVrqn7xoQP0","Brighter Than"],["exYACWakpaI","Love You"]]},
+{"t":"Xiumin","r":"Brand New","y":"2022","s":[["B9Wq9lgoMKA","Brand New"],["JnzWpxBypGs","Feedback"],["lyqESi0lIq0","How We Do"],["bh7uul7HNQs","Love Letter"],["fCeX70SvNSc","Serenity"]]},
+{"t":"Xiumin","r":"Interview X","y":"2025","s":[["vHOhyiEShUM","WHEE!"],["q7m-FB1WJEk","Can't Help Myself"],["IKSZ0pk4YBg","Make You LaLa"],["eTfwKwFmllM","Switch Off"],["k2244_-QwcM","Lost Paradise"],["ZMBXw6x2v_8","Love is U"]]},
+{"t":"Xiumin","r":"Single, OST, kolaborasi","y":"2015 sampai 2025","s":[["uRw8CfSfF68","You Are the One"],["-LVdNUn7zsM","Call You Bae"],["gfbRLbMuGSs","Young & Free"],["V4E4PmHGD0c","Beyond (live)"],["0p-O4smRVF4","You"],["s4rG7VoGmiE","Overdrop"],["4KBMJ0FSC5o","Fireflies"]]},
+{"t":"Suho","r":"Self-Portrait","y":"2020","s":[["BKV1GQOg5KI","Let's Love"],["SHt1nAiZwuU","O2"],["To0HGvef4do","Made in You"],["7xfrgU_aXN4","Starry Night"],["Bm0WreZrKQs","Self-Portrait"],["3s19JUt1W-0","For You Now"]]},
+{"t":"Suho","r":"Grey Suit","y":"2022","s":[["QO7IXjlPGbs","Grey Suit"],["gSQrOLoAtW4","Hurdle"],["39bZ0Eq8H1g","Moment"],["g7f5OnUofAs","Morning Star"],["BaE2Se1NNOs","Bear Hug"],["zzaPOcnxSsY","Decanting"]]},
+{"t":"Suho","r":"1 to 3","y":"2024","s":[["fq9rJfAOG_M","1 to 3"],["BNzK0Qh-kG8","Cheese"],["RRFJECF6bmE","Zero Gravity"],["G2DAl5LEeOY","Alright Alright"],["y_NLPW8pNHg","Mayday"],["cNdF1p5IIhw","Moonlight"]]},
+{"t":"Suho","r":"Who Are You","y":"2025","s":[["pfUSaoOqKG8","Who Are You"],["uoJF7-AL38c","Light the Fire"],["FjRubRkttKM","Medicine"],["ooFoGJWk2gk","Birthday"],["GTNiyrGs0qc","Golden Hour"],["gu9fSMKEqFw","Fadeout"]]},
+{"t":"Suho","r":"OST dan kolaborasi","y":"2016 sampai 2020","s":[["XHj0S8-hwQU","Dinner"],["UjC1AJQUeNo","Starlight"],["GjHAA2rmK7I","Do You Have a Moment"],["VLOeU2xNgqQ","Sedansogu"]]},
+{"t":"Lay","r":"Lose Control","y":"2016","s":[["KHNEgyrfgGA","Lose Control"],["uCMdn61JMd4","What U Need?"],["70FSSLnusLE","MYM"],["8ai6H_nBDbQ","Relax"],["kKkapNsuOKA","Tonight"]]},
+{"t":"Lay","r":"Lay 02 Sheep dan Winter Special Gift","y":"2017","s":[["-qSzP9aReOA","Sheep"],["1RO9fi2ey28","I Need U"],["OY91Ibd8elA","Too Much"],["yEpuMjmBxAM","Director"],["xRtG5mLZKj8","Shake"],["8ic4-lnt5DE","Boss"],["0rPxpAd-GwA","Peach"],["cJT8QBNzJ7M","Mask"],["idGtTvz5IfA","Hand"],["qPmDXT96BnU","X Back"],["VBk1qDUailk","Goodbye Christmas"],["MdXdDeIv140","Christmas Love"],["32Ngj0qw-aw","Can You Feel Me"]]},
+{"t":"Lay","r":"Namanana","y":"2018","s":[["DlUsnZjfYZA","Namanana"],["ArF1OQFQHzw","Give Me a Chance"],["EjmvO-q31Zw","Lay U Down"],["hIW3KhZOmQY","Flavor"],["zVywJGfGsjM","Hold On"],["AM968L1Lf-Y","Thing for You"],["x4PH0M6_3tE","Don't Let Me Go"],["epkelxbgYsU","Tattoo"],["BX6RZK4duTM","Save You"],["EzgwSS1Xpiw","The Assembly Call"],["GpkxqloE-Lc","Mapo Tofu"]]},
+{"t":"Lay","r":"Honey dan Lit","y":"2019 sampai 2020","s":[["l3n6DiaELcc","Honey"],["j4qVhOaRBSY","Lit"],["lzFKsfkKgYQ","Jade"]]},
+{"t":"Lay","r":"Producer, East, West","y":"2021 sampai 2022","s":[["E98hgO6WaTo","Joker"],["XrxkpG3Xp9U","Samadhi Real Fire"],["erFd4xfFLfA","Flying Apsaras"],["3bKKrqYQYW8","Jiu"],["K4G2D6xSEMk","Veil"],["fYH8FdktKoY","Nothing With Me"],["VFVX7fwBrzA","Bee With You"]]},
+{"t":"Lay","r":"Step","y":"2024","s":[["obq5WiEMbUw","Step"],["R5m2qgUaW4s","Psychic"],["bcUUHdHaf3k","Run Back to You"],["wTFV24L4HYo","Music Is Your Love"],["uEpfdbcu1nY","Staring at the Sun"],["pOAGgROtzmQ","Right Now"],["nR3KkSfFvYQ","Mornings With You"],["bjh4shstkew","Fresh"],["JFbKbq3AQ4c","I'm Still Learning"],["LeaDCw_kdZU","Human in You"],["nH5DM_Crrkc","Before You Let Go"]]},
+{"t":"Lay","r":"Single dan kolaborasi","y":"2019 sampai 2026","s":[["YBWgqb3KIeA","Let's Shut Up & Dance"],["iChA6Oxnojo","Love You More"],["XPJ1GU3ADJE","A Legend"],["J2u3g-OyeGA","Daisy"],["oeV9wvqFfFE","What About Love"],["9kJdXaRbcTE","Kai Tian"],["0K920EdpV6M","Easy"],["TB7gIXlvq-0","Call My Name"],["LdCKJHg8lm8","Bad Girl"],["xPecSVFyRRI","Crossfire"]]},
+{"t":"D.O.","r":"Empathy","y":"2021","s":[["_btxV8tJM7w","Rose"],["SEcb_dJU6x0","I'm Gonna Love You"],["4bnpLQ51JxU","My Love"],["_kPjsgwSm4c","It's Love"],["j8fOb_ToXko","Dad"],["iJCJeOXt6Bc","I'm Fine"],["az95A-F7w7g","Si Fueras Mia"]]},
+{"t":"D.O.","r":"Expectation","y":"2023","s":[["jNYVbmVIP4A","Somebody"],["5vmJ_wq2NeA","I Do"],["1cp6Oq1Zm34","Wonder"],["ANLjX94ICa0","The View"],["Q7F09kpl5ec","Ordinary Days"],["2vYnl0RHu2g","Lost"]]},
+{"t":"D.O.","r":"Blossom","y":"2024","s":[["BzJdUkpKVA4","Mars"],["3AoruwUKQ3I","Popcorn"],["ungUfrVIKXU","Good Night"],["iPVFUi976aE","Simple Joys"],["trt1146ZYMw","My Dear"],["FXNjkUKAu-0","About Time"]]},
+{"t":"D.O.","r":"Bliss","y":"2025","s":[["JESHGc9PXNg","Sing Along!"],["IgywphLf1ps","Nobody Knows It"],["FCMEBFQ3JX4","Do You Remember?"],["w8FVYR6Lgrc","Fit"],["FQ3VOY5c9Mc","5 Minutes"],["msGGfYVuBuc","I'll Be There"],["dRRjO82IbOA","Draw My Path"],["_IFOS1Ndysw","Where You Were"],["bqSah0cPM4M","In Another Life"],["lINsxC4nJP0","Love to Love U"]]},
+{"t":"D.O.","r":"Dopamine dan single","y":"2026","s":[["V3b1JrAl_1Q","Guitarist"],["xn-yrC2_ph8","Dear"],["PAm4-0BMKek","Don't You"],["WsIzh6s7VtY","Dancing Party"],["JRS0Qv-5aw4","Sing It Loud"],["KSeciQOgsWM","Darling"],["djeymlHkHEo","My Wish"]]},
+{"t":"D.O.","r":"Single, OST, kolaborasi","y":"2014 sampai 2025","s":[["Kas7FHW8cCg","Crying Out"],["C271IWMrvQo","Don't Worry"],["zR043fcuV0Y","That's Okay (live)"],["KM-YzSbGT4s","Snowfall at Night"],["3AwhWIypKxg","Dumb"]]},
+{"t":"Kai","r":"KAI","y":"2020","s":[["Fc-fa6cAe2c","Mmmh"],["DH2gRl75WG4","Nothing on Me"],["93yOdnqPXO0","Amnesia"],["m7hUN0kmkbg","Reason"],["lZe-YJT5MRs","Ride or Die"],["tWAwEy1tO_M","Hello Stranger"]]},
+{"t":"Kai","r":"Peaches","y":"2021","s":[["GUdnTGnm6Yk","Peaches"],["fXTZnQVaZSI","Vanilla"],["uIMq_2-Vc0E","Domino"],["SAO12-9aHTQ","Come In"],["oVreTMBMDkc","To Be Honest"],["9UDPgAyYI-s","Blue"]]},
+{"t":"Kai","r":"Rover","y":"2023","s":[["zlTIextYnyQ","Rover"],["PC8aMqDGAUM","Black Mirror"],["9UXHiW9dd7M","Slidin'"],["XnTti1hXbH0","Bomba"],["v2X49KVADpk","Say You Love Me"],["9Gfbr2289yU","Sinner"]]},
+{"t":"Kai","r":"Wait On Me","y":"2025","s":[["JLqXeMabsEQ","Wait On Me"],["qTwJH5M7zfE","Walls Don't Talk"],["nP2A6SsSmNg","Pressure"],["vAOs-NRnrMo","Ridin'"],["y4Ni-A5Qa_8","Off and Away"],["UE8bG0aQ8dI","Flight to Paris"],["QqkLnNClpAQ","Adult Swim"]]},
+{"t":"Chanyeol","r":"Black Out","y":"2024","s":[["YI_AM-mFCNk","Black Out"],["_4E6DitT_0Y","Ease Up"],["YmWdIKyHTEo","Hasta La Vista"],["bD38IK59mGQ","Clover"],["bZLpoXVV4X4","Back Again"],["m3gCoPLwydo","I'm on Your Side Too"]]},
+{"t":"Chanyeol","r":"Upside Down","y":"2025","s":[["E_iAqDmSiRA","Upside Down"],["FkMaEqBq654","Back & Forth"],["k6a1YUHtJDs","Ocean Drive"],["Ek9lhx4XnaA","High & Dry"],["u3DNrCTlnP4","Happy Accident"],["_qAMt89wR4Q","123 Dance"]]},
+{"t":"Chanyeol","r":"Hibi (Jepang)","y":"2025","s":[["OGl3eh2NB4k","Zuruiyo"],["UFGEMGWX5zg","Cherry"],["38xl9hHHbio","Tokyo Tower"],["24E7LpFi0lg","Up to You"],["G_BjKGBuqm0","Trace"]]},
+{"t":"Chanyeol","r":"Rilisan 2026","y":"2026","s":[["gJ254rTVUC8","Song For You"],["zaj9vmFHO-U","Reburning"],["ZU08xUCFaWM","Infinity"],["lTdFfIkHRHc","Timeless"],["IvefJT6qJLE","Stay with U"]]},
+{"t":"Chanyeol","r":"Single, OST, kolaborasi","y":"2016 sampai 2023","s":[["pcKR0LPwoYs","Stay with Me"],["E-6Tp2Tsb6A","Let Me Love You"],["BWDqy0zZAsY","Freal Luv"],["3EgY4Arwv9E","We Young (bersama Sehun)"],["U-wDvImWXtA","SSFW"],["N2dsnGc7TFk","Yours"],["KbLer2u_FXc","Minimal Warm"],["yhoB303gt_U","Break Your Box"],["BpFqFWdBO2o","Without You"],["-LD3CrdoZJ4","Raining"],["FgEpPwzt89Y","Tomorrow"],["Ib1Bhg5ymAY","Good Enough"]]}
+];
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const M=new Map();D.forEach(d=>d.s.forEach(([id,s])=>M.set(id,{id,s,d})));
+const tabs=["Semua","Favorit",...new Set(D.map(d=>d.t))];
+let tab="Semua",fav=new Set(),cur=null,queue=[],shuffle=false,yt=null,ready=false,fails=0,skip=0;
+try{fav=new Set(JSON.parse(localStorage.getItem("exo-fav-v2")||"[]"))}catch{}
+const say=(h)=>{$("msg").hidden=!h;$("msg").innerHTML=h||""};
+function view(){const q=$("q").value.trim().toLowerCase();
+ return D.map(d=>({...d,s:d.s.filter(([id,s])=>(tab=="Semua"||(tab=="Favorit"?fav.has(id):d.t==tab))&&(!q||(s+" "+d.r+" "+d.t).toLowerCase().includes(q)))})).filter(d=>d.s.length)}
+const ids=()=>view().flatMap(d=>d.s.map(x=>x[0]));
+function mix(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(){queue=ids();if(shuffle){mix(queue);if(queue.includes(cur))queue=[cur,...queue.filter(x=>x!=cur)]}}
+function draw(){
+ $("tabs").innerHTML=tabs.map(t=>`<button aria-pressed="${t==tab}" data-t="${t}">${t}</button>`).join("");
+ const v=view(),n=v.reduce((a,d)=>a+d.s.length,0);
+ $("n").textContent=n?n+" lagu":tab=="Favorit"&&!$("q").value?"Belum ada favorit. Ketuk bintang di samping judul.":"Tidak ada lagu yang cocok.";
+ $("list").innerHTML=v.map(d=>`<section><h2>${esc(d.r)}</h2><p>${d.t}, ${d.y}</p><ul>${d.s.map(([id,s])=>`<li data-id="${id}" class="${id==cur?"on":""}"><button class="t">${esc(s)}</button><button class="f" aria-label="Favoritkan ${esc(s)}" aria-pressed="${fav.has(id)}">${fav.has(id)?"★":"☆"}</button></li>`).join("")}</ul></section>`).join("")}
+function go(id){if(!id)return;clearTimeout(skip);cur=id;const x=M.get(id);$("now").textContent=x.s;$("sub").textContent=x.d.t+", "+x.d.r;
+ document.querySelectorAll("li[data-id]").forEach(e=>e.classList.toggle("on",e.dataset.id==id));
+ if(ready){say("");yt.loadVideoById(id)}else if($("msg").hidden)say("Memuat pemutar YouTube...")}
+function step(n){if(!queue.length)fill();if(!queue.length)return;const i=queue.indexOf(cur);go(queue[i<0?0:(i+n+queue.length)%queue.length])}
+$("list").addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;const id=li.dataset.id,b=e.target.closest("button");if(!b)return;
+ if(b.className=="t"){fails=0;cur=id;fill();go(id);return}
+ const on=!fav.has(id);on?fav.add(id):fav.delete(id);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on);try{localStorage.setItem("exo-fav-v2",JSON.stringify([...fav]))}catch{}});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){const x=$("tabs").scrollLeft;tab=b.dataset.t;draw();$("tabs").scrollLeft=x}});
+$("q").addEventListener("input",draw);
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>{fails=0;step(1)});
+$("play").addEventListener("click",()=>{if(!cur)return step(1);if(!ready)return;yt.getPlayerState()==1?yt.pauseVideo():yt.playVideo()});
+$("shuf").addEventListener("click",()=>{shuffle=!shuffle;$("shuf").setAttribute("aria-pressed",shuffle);fill()});
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+ onReady(){ready=true;say("");if(cur)yt.loadVideoById(cur)},
+ onStateChange(e){$("play").textContent=e.data==1?"Jeda":"Putar";if(e.data==1)fails=0;if(e.data==0)step(1)},
+ onError(){const x=M.get(cur);if(!x)return;const stop=++fails>=3;say(`${esc(x.s)} tidak bisa diputar di sini. <a target="_blank" rel="noopener" href="https://music.youtube.com/watch?v=${x.id}">Buka di YouTube Music</a>.${stop?"":" Lanjut ke lagu berikutnya."}`);if(!stop)skip=setTimeout(()=>step(1),4000)}}})};
+draw();
+if(location.protocol=="file:")say("Halaman ini harus di-hosting dulu. YouTube menolak memutar lagu dari file yang dibuka langsung.");
+else{const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>say("Pemutar YouTube gagal dimuat. Periksa koneksi atau pemblokir iklan.");document.head.append(s)}
+}
+</script></body></html>
